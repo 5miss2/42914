@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}预约登记 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📅 预约登记</h2>
+    
+    <div class="row">
+        <!-- 创建预约表单 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">创建接种预约</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('create_appointment') }}">
+                        <div class="mb-3">
+                            <label for="patient_name" class="form-label">患者姓名</label>
+                            <input type="text" class="form-control" id="patient_name" name="patient_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_card" class="form-label">身份证号</label>
+                            <input type="text" class="form-control" id="id_card" name="id_card" 
+                                   placeholder="18位身份证号" maxlength="18" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">联系电话</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   placeholder="11位手机号" maxlength="11" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="vaccine_id" class="form-label">选择疫苗</label>
+                            <select class="form-select" id="vaccine_id" name="vaccine_id" required>
+                                <option value="">请选择疫苗</option>
+                                {% for vaccine in vaccines %}
+                                <option value="{{ vaccine.id }}">
+                                    {{ vaccine.name }} ({{ vaccine.manufacturer }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="appointment_date" class="form-label">预约日期</label>
+                                <input type="date" class="form-control" id="appointment_date" 
+                                       name="appointment_date" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="time_slot" class="form-label">时间段</label>
+                                <select class="form-select" id="time_slot" name="time_slot" required>
+                                    <option value="">请选择时间段</option>
+                                    <option value="08:00-09:00">08:00-09:00</option>
+                                    <option value="09:00-10:00">09:00-10:00</option>
+                                    <option value="10:00-11:00">10:00-11:00</option>
+                                    <option value="11:00-12:00">11:00-12:00</option>
+                                    <option value="14:00-15:00">14:00-15:00</option>
+                                    <option value="15:00-16:00">15:00-16:00</option>
+                                    <option value="16:00-17:00">16:00-17:00</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="dose_number" class="form-label">剂次</label>
+                            <input type="number" class="form-control" id="dose_number" name="dose_number" 
+                                   min="1" value="1" required>
+                            <small class="form-text text-muted">如为第一剂请填1，第二剂请填2，以此类推</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">创建预约</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 预约列表 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">预约列表</h5>
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>患者姓名</th>
+                                    <th>疫苗</th>
+                                    <th>剂次</th>
+                                    <th>预约日期</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>{{ appointment.patient_name }}</td>
+                                    <td>{{ appointment.vaccine.name }}</td>
+                                    <td>{{ appointment.dose_number }}</td>
+                                    <td>{{ appointment.appointment_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        {% if appointment.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark">待接种</span>
+                                        {% elif appointment.status == 'vaccinated' %}
+                                        <span class="badge bg-success">已接种</span>
+                                        {% elif appointment.status == 'cancelled' %}
+                                        <span class="badge bg-secondary">已取消</span>
+                                        {% else %}
+                                        <span class="badge bg-info">{{ appointment.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">暂无预约记录</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- 状态说明 -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">状态说明</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-warning text-dark">待接种</span>
+                        <small>预约已创建，等待接种</small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <span class="badge bg-success">已接种</span>
+                        <small>接种已完成</small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <span class="badge bg-secondary">已取消</span>
+                        <small>预约已取消</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

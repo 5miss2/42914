@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}接种趋势图 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📊 接种趋势图</h2>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">最近30天疫苗接种趋势</h5>
+                </div>
+                <div class="card-body text-center">
+                    {% if graphic %}
+                    <img src="data:image/png;base64,{{ graphic }}" 
+                         alt="接种趋势图" 
+                         class="img-fluid rounded shadow">
+                    {% else %}
+                    <div class="alert alert-info" role="alert">
+                        暂无足够的数据生成趋势图。
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">图表说明</h5>
+                </div>
+                <div class="card-body">
+                    <h6>接种趋势图说明：</h6>
+                    <ul>
+                        <li><strong>数据范围：</strong>显示最近30天的接种数据</li>
+                        <li><strong>X轴：</strong>日期，按天显示</li>
+                        <li><strong>Y轴：</strong>每天的接种人数（剂次）</li>
+                        <li><strong>趋势线：</strong>显示接种量的变化趋势</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">数据分析建议：</h6>
+                    <ul>
+                        <li>观察周末与工作日的接种量差异</li>
+                        <li>分析接种高峰期，合理安排工作人员</li>
+                        <li>根据趋势预测未来接种需求</li>
+                        <li>结合库存情况制定采购计划</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">扩展功能</h5>
+                </div>
+                <div class="card-body">
+                    <h6>可扩展的图表功能：</h6>
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">📊 疫苗类型分布饼图</h6>
+                            <p class="mb-1 text-muted">显示不同疫苗类型的接种占比</p>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">📈 剂次分布柱状图</h6>
+                            <p class="mb-1 text-muted">显示第一剂、第二剂等各剂次的接种数量</p>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">⚠️ 不良反应统计</h6>
+                            <p class="mb-1 text-muted">显示不同类型不良反应的分布情况</p>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">📦 库存预警图</h6>
+                            <p class="mb-1 text-muted">显示各疫苗库存情况，预警低库存</p>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">📅 时间段筛选</h6>
+                            <p class="mb-1 text-muted">支持自定义时间段查询和图表生成</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">技术说明</h5>
+                </div>
+                <div class="card-body">
+                    <h6>图表生成技术：</h6>
+                    <p>本系统使用以下技术生成数据可视化图表：</p>
+                    <ul>
+                        <li><strong>Matplotlib：</strong>Python的2D绘图库，用于生成各种静态、动态、交互式图表</li>
+                        <li><strong>Pandas：</strong>Python数据分析库，用于数据处理和统计分析</li>
+                        <li><strong>Base64编码：</strong>将生成的图片转换为Base64字符串，直接嵌入HTML页面</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">替代方案：</h6>
+                    <p>在实际生产环境中，可以考虑以下替代方案：</p>
+                    <ul>
+                        <li><strong>ECharts/Chart.js：</strong>前端图表库，提供更丰富的交互功能</li>
+                        <li><strong>Plotly：</strong>交互式图表库，支持Web应用集成</li>
+                        <li><strong>Bokeh：</strong>Python交互式可视化库</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{{ url_for('reports') }}" class="btn btn-secondary">返回统计报表</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}上报不良反应 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📝 上报不良反应</h2>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">不良反应上报表单</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <h6 class="border-bottom pb-2 mb-3">基本信息</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="patient_name" class="form-label">患者姓名 *</label>
+                                <input type="text" class="form-control" id="patient_name" 
+                                       name="patient_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="id_card" class="form-label">身份证号 *</label>
+                                <input type="text" class="form-control" id="id_card" 
+                                       name="id_card" maxlength="18" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">联系电话</label>
+                            <input type="tel" class="form-control" id="phone" 
+                                   name="phone" maxlength="11">
+                        </div>
+                        
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">疫苗信息</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="vaccine_name" class="form-label">疫苗名称 *</label>
+                                <input type="text" class="form-control" id="vaccine_name" 
+                                       name="vaccine_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="batch_number" class="form-label">疫苗批号</label>
+                                <input type="text" class="form-control" id="batch_number" 
+                                       name="batch_number">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="vaccination_date" class="form-label">接种日期</label>
+                            <input type="date" class="form-control" id="vaccination_date" 
+                                   name="vaccination_date">
+                        </div>
+                        
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">不良反应信息</h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="reaction_type" class="form-label">反应类型 *</label>
+                                <select class="form-select" id="reaction_type" name="reaction_type" required>
+                                    <option value="">请选择反应类型</option>
+                                    <option value="局部红肿">局部红肿</option>
+                                    <option value="发热">发热</option>
+                                    <option value="头痛">头痛</option>
+                                    <option value="乏力">乏力</option>
+                                    <option value="恶心">恶心</option>
+                                    <option value="呕吐">呕吐</option>
+                                    <option value="腹泻">腹泻</option>
+                                    <option value="皮疹">皮疹</option>
+                                    <option value="瘙痒">瘙痒</option>
+                                    <option value="关节痛">关节痛</option>
+                                    <option value="肌肉痛">肌肉痛</option>
+                                    <option value="过敏反应">过敏反应</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="severity" class="form-label">严重程度 *</label>
+                                <select class="form-select" id="severity" name="severity" required>
+                                    <option value="">请选择严重程度</option>
+                                    <option value="mild">轻度</option>
+                                    <option value="moderate">中度</option>
+                                    <option value="severe">重度</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="onset_time" class="form-label">发作时间 *</label>
+                            <input type="datetime-local" class="form-control" id="onset_time" 
+                                   name="onset_time" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="description" class="form-label">症状描述 *</label>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="3" required 
+                                      placeholder="请详细描述患者的症状表现..."></textarea>
+                        </div>
+                        
+                        <h6 class="border-bottom pb-2 mb-3 mt-4">治疗与转归</h6>
+                        <div class="mb-3">
+                            <label for="treatment" class="form-label">治疗措施</label>
+                            <textarea class="form-control" id="treatment" name="treatment" 
+                                      rows="2" placeholder="如已采取治疗措施，请描述..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="outcome" class="form-label">转归</label>
+                            <input type="text" class="form-control" id="outcome" 
+                                   name="outcome" placeholder="如：已恢复、好转中、住院治疗等">
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">提交上报</button>
+                            <a href="{{ url_for('adverse_reactions') }}" class="btn btn-secondary">取消</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
