@@ -1,6 +1,5 @@
-from flask import Flask, render_template, redirect, url_for, flash, request, jsonify
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
+from flask import Flask, render_template, redirect, url_for, flash, request
+from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 import pandas as pd
@@ -68,42 +67,78 @@ def inventory():
 @app.route('/add_vaccine', methods=['POST'])
 @login_required
 def add_vaccine():
-    name = request.form.get('name')
-    manufacturer = request.form.get('manufacturer')
-    type = request.form.get('type')
-    doses_required = request.form.get('doses_required', 1)
-    interval_days = request.form.get('interval_days', 0)
-    
-    vaccine = Vaccine(
-        name=name,
-        manufacturer=manufacturer,
-        type=type,
-        doses_required=doses_required,
-        interval_days=interval_days
-    )
-    db.session.add(vaccine)
-    db.session.commit()
-    flash('疫苗信息添加成功！', 'success')
+    try:
+        name = request.form.get('name', '').strip()
+        manufacturer = request.form.get('manufacturer', '').strip()
+        type = request.form.get('type', '').strip()
+        
+        if not all([name, manufacturer, type]):
+            flash('请填写所有必填字段！', 'danger')
+            return redirect(url_for('inventory'))
+        
+        doses_required = int(request.form.get('doses_required', 1))
+        interval_days = int(request.form.get('interval_days', 0))
+        
+        vaccine = Vaccine(
+            name=name,
+            manufacturer=manufacturer,
+            type=type,
+            doses_required=doses_required,
+            interval_days=interval_days
+        )
+        db.session.add(vaccine)
+        db.session.commit()
+        flash('疫苗信息添加成功！', 'success')
+    except ValueError as e:
+        db.session.rollback()
+        flash('请输入有效的数字！', 'danger')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'添加失败：{str(e)}', 'danger')
     return redirect(url_for('inventory'))
 
 @app.route('/add_inventory', methods=['POST'])
 @login_required
 def add_inventory():
-    vaccine_id = request.form.get('vaccine_id')
-    batch_number = request.form.get('batch_number')
-    quantity = request.form.get('quantity')
-    expiration_date = datetime.strptime(request.form.get('expiration_date'), '%Y-%m-%d')
-    
-    inventory = Inventory(
-        vaccine_id=vaccine_id,
-        batch_number=batch_number,
-        quantity=quantity,
-        available_quantity=quantity,
-        expiration_date=expiration_date
-    )
-    db.session.add(inventory)
-    db.session.commit()
-    flash('库存添加成功！', 'success')
+    try:
+        vaccine_id = request.form.get('vaccine_id', '')
+        batch_number = request.form.get('batch_number', '').strip()
+        quantity_str = request.form.get('quantity', '0')
+        expiration_date_str = request.form.get('expiration_date', '')
+        
+        if not all([vaccine_id, batch_number, quantity_str, expiration_date_str]):
+            flash('请填写所有必填字段！', 'danger')
+            return redirect(url_for('inventory'))
+        
+        vaccine_id = int(vaccine_id)
+        quantity = int(quantity_str)
+        if quantity <= 0:
+            flash('数量必须大于0！', 'danger')
+            return redirect(url_for('inventory'))
+        
+        expiration_date = datetime.strptime(expiration_date_str, '%Y-%m-%d')
+        
+        vaccine = Vaccine.query.get(vaccine_id)
+        if not vaccine:
+            flash('选择的疫苗不存在！', 'danger')
+            return redirect(url_for('inventory'))
+        
+        inventory = Inventory(
+            vaccine_id=vaccine_id,
+            batch_number=batch_number,
+            quantity=quantity,
+            available_quantity=quantity,
+            expiration_date=expiration_date
+        )
+        db.session.add(inventory)
+        db.session.commit()
+        flash('库存添加成功！', 'success')
+    except ValueError as e:
+        db.session.rollback()
+        flash('请输入有效的数字和日期格式！', 'danger')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'添加失败：{str(e)}', 'danger')
     return redirect(url_for('inventory'))
 
 # 预约登记
@@ -117,26 +152,58 @@ def appointments():
 @app.route('/create_appointment', methods=['POST'])
 @login_required
 def create_appointment():
-    patient_name = request.form.get('patient_name')
-    id_card = request.form.get('id_card')
-    phone = request.form.get('phone')
-    vaccine_id = request.form.get('vaccine_id')
-    appointment_date = datetime.strptime(request.form.get('appointment_date'), '%Y-%m-%d')
-    time_slot = request.form.get('time_slot')
-    dose_number = request.form.get('dose_number', 1)
-    
-    appointment = Appointment(
-        patient_name=patient_name,
-        id_card=id_card,
-        phone=phone,
-        vaccine_id=vaccine_id,
-        appointment_date=appointment_date,
-        time_slot=time_slot,
-        dose_number=dose_number
-    )
-    db.session.add(appointment)
-    db.session.commit()
-    flash('预约登记成功！', 'success')
+    try:
+        patient_name = request.form.get('patient_name', '').strip()
+        id_card = request.form.get('id_card', '').strip()
+        phone = request.form.get('phone', '').strip()
+        vaccine_id_str = request.form.get('vaccine_id', '')
+        appointment_date_str = request.form.get('appointment_date', '')
+        time_slot = request.form.get('time_slot', '')
+        dose_number_str = request.form.get('dose_number', '1')
+        
+        if not all([patient_name, id_card, phone, vaccine_id_str, appointment_date_str, time_slot]):
+            flash('请填写所有必填字段！', 'danger')
+            return redirect(url_for('appointments'))
+        
+        if len(id_card) != 18:
+            flash('身份证号必须为18位！', 'danger')
+            return redirect(url_for('appointments'))
+        
+        if len(phone) != 11:
+            flash('手机号必须为11位！', 'danger')
+            return redirect(url_for('appointments'))
+        
+        vaccine_id = int(vaccine_id_str)
+        dose_number = int(dose_number_str)
+        appointment_date = datetime.strptime(appointment_date_str, '%Y-%m-%d')
+        
+        vaccine = Vaccine.query.get(vaccine_id)
+        if not vaccine:
+            flash('选择的疫苗不存在！', 'danger')
+            return redirect(url_for('appointments'))
+        
+        if dose_number < 1 or dose_number > vaccine.doses_required:
+            flash(f'剂次必须在1到{vaccine.doses_required}之间！', 'danger')
+            return redirect(url_for('appointments'))
+        
+        appointment = Appointment(
+            patient_name=patient_name,
+            id_card=id_card,
+            phone=phone,
+            vaccine_id=vaccine_id,
+            appointment_date=appointment_date,
+            time_slot=time_slot,
+            dose_number=dose_number
+        )
+        db.session.add(appointment)
+        db.session.commit()
+        flash('预约登记成功！', 'success')
+    except ValueError as e:
+        db.session.rollback()
+        flash('请输入有效的数字和日期格式！', 'danger')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'创建预约失败：{str(e)}', 'danger')
     return redirect(url_for('appointments'))
 
 @app.route('/check_appointment', methods=['GET', 'POST'])
@@ -158,60 +225,86 @@ def vaccination():
 @app.route('/verify_vaccination/<int:appointment_id>', methods=['POST'])
 @login_required
 def verify_vaccination(appointment_id):
-    appointment = Appointment.query.get_or_404(appointment_id)
-    
-    # 检查疫苗库存
-    inventory = Inventory.query.filter_by(vaccine_id=appointment.vaccine_id, is_active=True).first()
-    if not inventory or inventory.available_quantity <= 0:
-        flash('疫苗库存不足！', 'danger')
-        return redirect(url_for('vaccination'))
-    
-    # 扣减库存
-    inventory.available_quantity -= 1
-    
-    # 创建接种记录
-    vaccination_record = VaccinationRecord(
-        patient_name=appointment.patient_name,
-        id_card=appointment.id_card,
-        phone=appointment.phone,
-        vaccine_id=appointment.vaccine_id,
-        batch_number=inventory.batch_number,
-        dose_number=appointment.dose_number,
-        vaccination_time=datetime.now(),
-        administrator_id=current_user.id
-    )
-    db.session.add(vaccination_record)
-    
-    # 更新预约状态
-    appointment.status = 'vaccinated'
-    appointment.vaccination_time = datetime.now()
-    
-    # 创建留观记录
-    observation = ObservationRecord(
-        vaccination_record_id=vaccination_record.id,
-        start_time=datetime.now(),
-        end_time=datetime.now() + timedelta(minutes=30)
-    )
-    db.session.add(observation)
-    
-    # 检查是否需要第二针提醒
-    vaccine = Vaccine.query.get(appointment.vaccine_id)
-    if vaccine.doses_required > 1 and appointment.dose_number < vaccine.doses_required:
-        next_dose_date = datetime.now() + timedelta(days=vaccine.interval_days)
-        reminder = Reminder(
+    try:
+        appointment = Appointment.query.get_or_404(appointment_id)
+        
+        if appointment.status != 'pending':
+            flash('该预约已处理！', 'warning')
+            return redirect(url_for('vaccination'))
+        
+        # 检查疫苗库存 - 使用FIFO原则，优先选择有效期最近的批次
+        inventory = Inventory.query.filter_by(
+            vaccine_id=appointment.vaccine_id, 
+            is_active=True
+        ).filter(
+            Inventory.available_quantity > 0
+        ).order_by(
+            Inventory.expiration_date.asc()
+        ).first()
+        
+        if not inventory:
+            flash('疫苗库存不足！', 'danger')
+            return redirect(url_for('vaccination'))
+        
+        # 扣减库存
+        inventory.available_quantity -= 1
+        
+        current_time = datetime.now()
+        
+        # 创建接种记录
+        vaccination_record = VaccinationRecord(
             patient_name=appointment.patient_name,
             id_card=appointment.id_card,
             phone=appointment.phone,
             vaccine_id=appointment.vaccine_id,
-            next_dose_number=appointment.dose_number + 1,
-            reminder_date=next_dose_date - timedelta(days=3),
-            is_sent=False
+            batch_number=inventory.batch_number,
+            dose_number=appointment.dose_number,
+            vaccination_time=current_time,
+            administrator_id=current_user.id
         )
-        db.session.add(reminder)
-    
-    db.session.commit()
-    flash('接种核验完成！请留观30分钟。', 'success')
-    return redirect(url_for('observation', observation_id=observation.id))
+        db.session.add(vaccination_record)
+        
+        # flush以获取vaccination_record的id
+        db.session.flush()
+        
+        # 更新预约状态
+        appointment.status = 'vaccinated'
+        appointment.vaccination_time = current_time
+        
+        # 创建留观记录 - 现在可以使用vaccination_record.id了
+        observation = ObservationRecord(
+            vaccination_record_id=vaccination_record.id,
+            start_time=current_time,
+            end_time=current_time + timedelta(minutes=30)
+        )
+        db.session.add(observation)
+        
+        # flush以获取observation的id
+        db.session.flush()
+        
+        # 检查是否需要第二针提醒
+        vaccine = Vaccine.query.get(appointment.vaccine_id)
+        if vaccine and vaccine.doses_required > 1 and appointment.dose_number < vaccine.doses_required:
+            next_dose_date = current_time + timedelta(days=vaccine.interval_days)
+            reminder = Reminder(
+                patient_name=appointment.patient_name,
+                id_card=appointment.id_card,
+                phone=appointment.phone,
+                vaccine_id=appointment.vaccine_id,
+                next_dose_number=appointment.dose_number + 1,
+                reminder_date=next_dose_date - timedelta(days=3),
+                is_sent=False
+            )
+            db.session.add(reminder)
+        
+        db.session.commit()
+        flash('接种核验完成！请留观30分钟。', 'success')
+        return redirect(url_for('observation', observation_id=observation.id))
+        
+    except Exception as e:
+        db.session.rollback()
+        flash(f'接种核验失败：{str(e)}', 'danger')
+        return redirect(url_for('vaccination'))
 
 # 留观计时
 @app.route('/observation/<int:observation_id>')
@@ -241,28 +334,45 @@ def adverse_reactions():
 @login_required
 def report_reaction():
     if request.method == 'POST':
-        patient_name = request.form.get('patient_name')
-        id_card = request.form.get('id_card')
-        vaccine_name = request.form.get('vaccine_name')
-        reaction_type = request.form.get('reaction_type')
-        severity = request.form.get('severity')
-        description = request.form.get('description')
-        onset_time = datetime.strptime(request.form.get('onset_time'), '%Y-%m-%d %H:%M')
-        
-        reaction = AdverseReaction(
-            patient_name=patient_name,
-            id_card=id_card,
-            vaccine_name=vaccine_name,
-            reaction_type=reaction_type,
-            severity=severity,
-            description=description,
-            onset_time=onset_time,
-            reporter_id=current_user.id
-        )
-        db.session.add(reaction)
-        db.session.commit()
-        flash('不良反应上报成功！', 'success')
-        return redirect(url_for('adverse_reactions'))
+        try:
+            patient_name = request.form.get('patient_name', '').strip()
+            id_card = request.form.get('id_card', '').strip()
+            vaccine_name = request.form.get('vaccine_name', '').strip()
+            reaction_type = request.form.get('reaction_type', '')
+            severity = request.form.get('severity', '')
+            description = request.form.get('description', '').strip()
+            onset_time_str = request.form.get('onset_time', '')
+            
+            if not all([patient_name, id_card, vaccine_name, reaction_type, severity, description, onset_time_str]):
+                flash('请填写所有必填字段！', 'danger')
+                return render_template('report_reaction.html')
+            
+            if len(id_card) != 18:
+                flash('身份证号必须为18位！', 'danger')
+                return render_template('report_reaction.html')
+            
+            onset_time = datetime.strptime(onset_time_str, '%Y-%m-%d %H:%M')
+            
+            reaction = AdverseReaction(
+                patient_name=patient_name,
+                id_card=id_card,
+                vaccine_name=vaccine_name,
+                reaction_type=reaction_type,
+                severity=severity,
+                description=description,
+                onset_time=onset_time,
+                reporter_id=current_user.id
+            )
+            db.session.add(reaction)
+            db.session.commit()
+            flash('不良反应上报成功！', 'success')
+            return redirect(url_for('adverse_reactions'))
+        except ValueError as e:
+            db.session.rollback()
+            flash('请输入正确的日期时间格式（YYYY-MM-DD HH:MM）！', 'danger')
+        except Exception as e:
+            db.session.rollback()
+            flash(f'上报失败：{str(e)}', 'danger')
     return render_template('report_reaction.html')
 
 # 第二针提醒
@@ -292,8 +402,9 @@ def send_reminder(reminder_id):
 def reports():
     # 基本统计数据
     total_vaccinations = VaccinationRecord.query.count()
+    today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
     today_vaccinations = VaccinationRecord.query.filter(
-        VaccinationRecord.vaccination_time >= datetime.now().date()
+        VaccinationRecord.vaccination_time >= today_start
     ).count()
     
     # 疫苗接种统计
@@ -321,7 +432,7 @@ def reports():
 @login_required
 def vaccination_trend():
     # 获取最近30天的接种数据
-    start_date = datetime.now().date() - timedelta(days=30)
+    start_date = (datetime.now() - timedelta(days=30)).replace(hour=0, minute=0, second=0, microsecond=0)
     
     # 查询每天的接种数量
     results = db.session.query(
