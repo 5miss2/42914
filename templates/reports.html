@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}统计报表 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📈 统计报表</h2>
+    
+    <!-- 统计卡片 -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">累计接种</h5>
+                    <h2 class="card-text">{{ total_vaccinations }}</h2>
+                    <p class="card-text"><small>人剂次</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">今日接种</h5>
+                    <h2 class="card-text">{{ today_vaccinations }}</h2>
+                    <p class="card-text"><small>人剂次</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">不良反应</h5>
+                    <h2 class="card-text">{{ total_reactions }}</h2>
+                    <p class="card-text"><small>例（重度：{{ severe_reactions }}）</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">当前库存</h5>
+                    <h2 class="card-text">{{ total_inventory }}</h2>
+                    <p class="card-text"><small>剂</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 疫苗接种统计 -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">各疫苗接种统计</h5>
+                </div>
+                <div class="card-body">
+                    {% if vaccine_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>疫苗名称</th>
+                                    <th>接种数量</th>
+                                    <th>占比</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set total = vaccine_stats|sum(attribute='count') %}
+                                {% for stat in vaccine_stats %}
+                                <tr>
+                                    <td>{{ stat.name }}</td>
+                                    <td>{{ stat.count }}</td>
+                                    <td>
+                                        {% if total > 0 %}
+                                        {{ "%.1f"|format((stat.count / total) * 100) }}%
+                                        {% else %}
+                                        0%
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">暂无接种数据</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快速操作 -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">数据图表</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="{{ url_for('vaccination_trend') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">📊 接种趋势图</h6>
+                                <small>最近30天</small>
+                            </div>
+                            <p class="mb-1">查看最近30天的疫苗接种趋势图表</p>
+                        </a>
+                        <a href="{{ url_for('adverse_reactions') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">⚠️ 不良反应统计</h6>
+                                <small>详细记录</small>
+                            </div>
+                            <p class="mb-1">查看所有不良反应记录和统计</p>
+                        </a>
+                        <a href="{{ url_for('inventory') }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">📦 库存详情</h6>
+                                <small>实时数据</small>
+                            </div>
+                            <p class="mb-1">查看当前疫苗库存详细信息</p>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 统计说明 -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">统计说明</h5>
+                </div>
+                <div class="card-body">
+                    <h6>数据统计规则：</h6>
+                    <ul>
+                        <li><strong>累计接种：</strong>统计所有已完成接种的记录数量</li>
+                        <li><strong>今日接种：</strong>统计当天（从00:00开始）完成的接种数量</li>
+                        <li><strong>不良反应：</strong>统计所有上报的不良反应记录，重度反应单独统计</li>
+                        <li><strong>当前库存：</strong>统计所有有效批次的可用疫苗数量之和</li>
+                    </ul>
+                    
+                    <h6 class="mt-3">扩展功能建议：</h6>
+                    <ul>
+                        <li>按时间段筛选接种数据</li>
+                        <li>按地区/接种点统计</li>
+                        <li>接种人群年龄分布统计</li>
+                        <li>不良反应类型分布统计</li>
+                        <li>库存预警功能</li>
+                        <li>导出Excel/PDF报表</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
