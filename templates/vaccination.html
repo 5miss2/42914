@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}接种核验 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">✅ 接种核验</h2>
+    
+    <div class="row">
+        <!-- 待接种预约列表 -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">待接种预约列表</h5>
+                </div>
+                <div class="card-body">
+                    {% if appointments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>患者姓名</th>
+                                    <th>身份证号</th>
+                                    <th>电话</th>
+                                    <th>疫苗</th>
+                                    <th>剂次</th>
+                                    <th>预约日期</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for appointment in appointments %}
+                                <tr>
+                                    <td>{{ appointment.patient_name }}</td>
+                                    <td>{{ appointment.id_card }}</td>
+                                    <td>{{ appointment.phone }}</td>
+                                    <td>{{ appointment.vaccine.name }}</td>
+                                    <td>第{{ appointment.dose_number }}剂</td>
+                                    <td>{{ appointment.appointment_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-primary btn-sm" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#confirmModal{{ appointment.id }}">
+                                            核验接种
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">暂无待接种预约</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- 操作说明 -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">操作说明</h5>
+                </div>
+                <div class="card-body">
+                    <ol>
+                        <li><strong>查询预约：</strong>在左侧列表中找到待接种者</li>
+                        <li><strong>确认信息：</strong>点击"核验接种"按钮，确认患者信息</li>
+                        <li><strong>检查库存：</strong>系统自动检查疫苗库存是否充足</li>
+                        <li><strong>完成接种：</strong>确认后扣减库存，创建接种记录</li>
+                        <li><strong>留观计时：</strong>系统自动创建30分钟留观记录</li>
+                    </ol>
+                    
+                    <div class="alert alert-info" role="alert">
+                        <strong>提示：</strong>接种完成后，请确保患者留观30分钟，无异常后方可离开。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 确认模态框 -->
+{% for appointment in appointments %}
+<div class="modal fade" id="confirmModal{{ appointment.id }}" tabindex="-1" 
+     aria-labelledby="confirmModalLabel{{ appointment.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalLabel{{ appointment.id }}">
+                    确认接种信息
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-2">
+                    <div class="col-4"><strong>患者姓名：</strong></div>
+                    <div class="col-8">{{ appointment.patient_name }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>身份证号：</strong></div>
+                    <div class="col-8">{{ appointment.id_card }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>联系电话：</strong></div>
+                    <div class="col-8">{{ appointment.phone }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>疫苗名称：</strong></div>
+                    <div class="col-8">{{ appointment.vaccine.name }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>剂次：</strong></div>
+                    <div class="col-8">第 {{ appointment.dose_number }} 剂</div>
+                </div>
+                <div class="row">
+                    <div class="col-4"><strong>预约日期：</strong></div>
+                    <div class="col-8">{{ appointment.appointment_date.strftime('%Y-%m-%d') }}</div>
+                </div>
+                
+                <div class="alert alert-warning mt-3" role="alert">
+                    <strong>注意：</strong>确认后将扣减疫苗库存并创建接种记录，请仔细核对信息！
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form method="POST" action="{{ url_for('verify_vaccination', appointment_id=appointment.id) }}" 
+                      style="display: inline;">
+                    <button type="submit" class="btn btn-primary">确认接种</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

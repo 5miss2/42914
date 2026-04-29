@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}不良反应上报 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">⚠️ 不良反应上报</h2>
+    
+    <div class="row">
+        <div class="col-md-12 mb-4">
+            <a href="{{ url_for('report_reaction') }}" class="btn btn-primary">
+                <span>+</span> 上报新的不良反应
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">不良反应记录列表</h5>
+                </div>
+                <div class="card-body">
+                    {% if reactions %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>患者姓名</th>
+                                    <th>疫苗名称</th>
+                                    <th>反应类型</th>
+                                    <th>严重程度</th>
+                                    <th>发作时间</th>
+                                    <th>上报时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reaction in reactions %}
+                                <tr>
+                                    <td>{{ reaction.patient_name }}</td>
+                                    <td>{{ reaction.vaccine_name }}</td>
+                                    <td>{{ reaction.reaction_type }}</td>
+                                    <td>
+                                        {% if reaction.severity == 'mild' %}
+                                        <span class="badge bg-success">轻度</span>
+                                        {% elif reaction.severity == 'moderate' %}
+                                        <span class="badge bg-warning text-dark">中度</span>
+                                        {% elif reaction.severity == 'severe' %}
+                                        <span class="badge bg-danger">重度</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ reaction.onset_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>{{ reaction.report_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-info btn-sm" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#detailModal{{ reaction.id }}">
+                                            详情
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">暂无不良反应记录</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 详情模态框 -->
+{% for reaction in reactions %}
+<div class="modal fade" id="detailModal{{ reaction.id }}" tabindex="-1" 
+     aria-labelledby="detailModalLabel{{ reaction.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailModalLabel{{ reaction.id }}">
+                    不良反应详情
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-2">
+                    <div class="col-4"><strong>患者姓名：</strong></div>
+                    <div class="col-8">{{ reaction.patient_name }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>身份证号：</strong></div>
+                    <div class="col-8">{{ reaction.id_card }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>联系电话：</strong></div>
+                    <div class="col-8">{{ reaction.phone or '-' }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>疫苗名称：</strong></div>
+                    <div class="col-8">{{ reaction.vaccine_name }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>批号：</strong></div>
+                    <div class="col-8">{{ reaction.batch_number or '-' }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>接种日期：</strong></div>
+                    <div class="col-8">
+                        {{ reaction.vaccination_date.strftime('%Y-%m-%d') if reaction.vaccination_date else '-' }}
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>反应类型：</strong></div>
+                    <div class="col-8">{{ reaction.reaction_type }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>严重程度：</strong></div>
+                    <div class="col-8">
+                        {% if reaction.severity == 'mild' %}
+                        <span class="badge bg-success">轻度</span>
+                        {% elif reaction.severity == 'moderate' %}
+                        <span class="badge bg-warning text-dark">中度</span>
+                        {% elif reaction.severity == 'severe' %}
+                        <span class="badge bg-danger">重度</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>发作时间：</strong></div>
+                    <div class="col-8">{{ reaction.onset_time.strftime('%Y-%m-%d %H:%M') }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>症状描述：</strong></div>
+                    <div class="col-8">{{ reaction.description }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>治疗措施：</strong></div>
+                    <div class="col-8">{{ reaction.treatment or '-' }}</div>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-4"><strong>转归：</strong></div>
+                    <div class="col-8">{{ reaction.outcome or '-' }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-4"><strong>上报时间：</strong></div>
+                    <div class="col-8">{{ reaction.report_time.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="card-title mb-0">💉 疫苗接种登记系统</h3>
+            </div>
+            <div class="card-body">
+                <h5 class="card-title mb-4">请登录您的账户</h5>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">用户名</label>
+                        <input type="text" class="form-control" id="username" name="username" 
+                               placeholder="请输入用户名" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" 
+                               placeholder="请输入密码" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">登录</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-muted">
+                <small>默认管理员账户: admin / admin123</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

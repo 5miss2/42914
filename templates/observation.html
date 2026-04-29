@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}留观计时 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">⏱️ 留观计时</h2>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h5 class="card-title mb-0">接种后留观</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <h1 class="display-1" id="timer">30:00</h1>
+                        <p class="text-muted">请留观30分钟，无异常后方可离开</p>
+                    </div>
+                    
+                    <div class="table-responsive text-start">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th style="width: 40%;">留观开始时间</th>
+                                <td id="startTime">{{ observation.start_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            </tr>
+                            <tr>
+                                <th>预计结束时间</th>
+                                <td id="endTime">{{ observation.end_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            </tr>
+                            <tr>
+                                <th>当前状态</th>
+                                <td>
+                                    {% if observation.status == 'ongoing' %}
+                                    <span class="badge bg-warning text-dark" id="statusBadge">留观中</span>
+                                    {% elif observation.status == 'completed' %}
+                                    <span class="badge bg-success" id="statusBadge">留观完成</span>
+                                    {% elif observation.has_reaction %}
+                                    <span class="badge bg-danger" id="statusBadge">有不良反应</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4">
+                        {% if observation.status == 'ongoing' %}
+                        <button type="button" class="btn btn-primary" id="completeBtn" data-bs-toggle="modal" 
+                                data-bs-target="#completeModal" disabled>
+                            完成留观
+                        </button>
+                        {% else %}
+                        <a href="{{ url_for('index') }}" class="btn btn-secondary">返回首页</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 完成留观模态框 -->
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="completeModalLabel">确认完成留观</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>请确认以下信息：</p>
+                <ul>
+                    <li>留观时间已满30分钟</li>
+                    <li>患者无任何不良反应</li>
+                    <li>患者身体状况良好</li>
+                </ul>
+                
+                <div class="alert alert-info" role="alert">
+                    <strong>如患者有任何不适，请立即联系医务人员处理，并记录不良反应。</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form method="POST" action="{{ url_for('complete_observation', observation_id=observation.id) }}">
+                    <button type="submit" class="btn btn-success">确认完成</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 留观计时功能
+    function startObservationTimer() {
+        // 获取预计结束时间
+        const endTimeStr = "{{ observation.end_time.strftime('%Y-%m-%d %H:%M:%S') }}";
+        const endTime = new Date(endTimeStr);
+        
+        // 检查当前状态
+        const status = "{{ observation.status }}";
+        if (status !== 'ongoing') {
+            document.getElementById('timer').textContent = '00:00';
+            return;
+        }
+        
+        // 更新计时器
+        function updateTimer() {
+            const now = new Date();
+            const diff = endTime - now;
+            
+            if (diff <= 0) {
+                // 时间到
+                document.getElementById('timer').textContent = '00:00';
+                document.getElementById('statusBadge').className = 'badge bg-success';
+                document.getElementById('statusBadge').textContent = '留观完成';
+                document.getElementById('completeBtn').disabled = false;
+                return;
+            }
+            
+            // 计算剩余时间
+            const minutes = Math.floor(diff / 60000);
+            const seconds = Math.floor((diff % 60000) / 1000);
+            
+            // 格式化为 MM:SS
+            const displayMinutes = minutes.toString().padStart(2, '0');
+            const displaySeconds = seconds.toString().padStart(2, '0');
+            
+            document.getElementById('timer').textContent = `${displayMinutes}:${displaySeconds}`;
+            
+            // 如果剩余时间小于等于0，启用完成按钮
+            if (diff <= 0) {
+                document.getElementById('completeBtn').disabled = false;
+            }
+        }
+        
+        // 立即更新一次
+        updateTimer();
+        
+        // 每秒更新一次
+        setInterval(updateTimer, 1000);
+    }
+    
+    // 页面加载完成后启动计时器
+    document.addEventListener('DOMContentLoaded', function() {
+        startObservationTimer();
+    });
+</script>
+{% endblock %}

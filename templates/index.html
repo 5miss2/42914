@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}系统首页 - 疫苗接种登记系统{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h2 class="mb-4">📊 系统首页</h2>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">📦 疫苗库存</h5>
+                    <p class="card-text">管理疫苗信息和库存</p>
+                    <a href="{{ url_for('inventory') }}" class="btn btn-light">进入管理</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">📅 预约登记</h5>
+                    <p class="card-text">处理疫苗接种预约</p>
+                    <a href="{{ url_for('appointments') }}" class="btn btn-light">进入管理</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">✅ 接种核验</h5>
+                    <p class="card-text">核验预约并完成接种</p>
+                    <a href="{{ url_for('vaccination') }}" class="btn btn-light">进入管理</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">🔔 第二针提醒</h5>
+                    <p class="card-text">管理第二针接种提醒</p>
+                    <a href="{{ url_for('reminders') }}" class="btn btn-light">进入管理</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">⚠️ 不良反应上报</h5>
+                    <p class="card-text">记录和管理不良反应</p>
+                    <a href="{{ url_for('adverse_reactions') }}" class="btn btn-light">进入管理</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-secondary">
+                <div class="card-body">
+                    <h5 class="card-title">📈 统计报表</h5>
+                    <p class="card-text">查看接种数据和报表</p>
+                    <a href="{{ url_for('reports') }}" class="btn btn-light">进入管理</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">系统功能说明</h5>
+                </div>
+                <div class="card-body">
+                    <p>本疫苗接种登记系统提供以下完整功能：</p>
+                    <ul>
+                        <li><strong>疫苗库存管理：</strong>管理疫苗信息和库存，支持添加、查看和库存维护</li>
+                        <li><strong>预约登记：</strong>为接种者创建接种预约，支持多剂次疫苗</li>
+                        <li><strong>接种核验：</strong>核验预约信息，扣减库存，完成接种登记</li>
+                        <li><strong>留观计时：</strong>接种后自动计算留观时间，确保接种者留观30分钟</li>
+                        <li><strong>第二针提醒：</strong>自动为需要多剂次的疫苗创建提醒，支持发送提醒</li>
+                        <li><strong>不良反应上报：</strong>记录和管理接种后的不良反应事件</li>
+                        <li><strong>统计报表：</strong>提供接种数据统计和可视化报表，支持趋势分析</li>
+                    </ul>
+                    <p class="text-muted">全流程线上化闭环管理，满足接种点日常运营全部需求。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
